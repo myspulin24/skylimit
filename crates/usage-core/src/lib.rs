@@ -1065,10 +1065,12 @@ impl CoreState {
             self.claude_limits.provider_limits(now, self.claude_last_ts, self.claude_fable_last_ts),
             self.codex.provider_limits(now),
         ];
-        self.claude_level = mood::next_level(self.claude_level, limits[0].governing);
-        self.codex_level = mood::next_level(self.codex_level, limits[1].governing);
-        self.tray_level = mood::next_level(self.tray_level, mood::tray_value(&limits));
-        let tray = mood::tray(&limits, self.tray_level);
+        // Moods and the tray follow the limit chosen in Settings › Widget.
+        let watched: Vec<ProviderLimits> = limits.iter().map(|l| mood::watched(l, settings.mood_limit)).collect();
+        self.claude_level = mood::next_level(self.claude_level, watched[0].governing);
+        self.codex_level = mood::next_level(self.codex_level, watched[1].governing);
+        self.tray_level = mood::next_level(self.tray_level, mood::tray_value(&watched));
+        let tray = mood::tray(&watched, self.tray_level);
 
         // History-wide daily totals for streaks and the daily record.
         let claude_days = score::daily_tokens(&self.store.hourly_totals("claude").unwrap_or_default());
@@ -1117,7 +1119,7 @@ impl CoreState {
             ProviderMood {
                 provider: Provider::Claude,
                 mood: mood::mood(&MoodInput {
-                    limits: limits[0].state,
+                    limits: watched[0].state,
                     level: self.claude_level,
                     format_changed,
                     celebrating: celebrating(CelebrationWho::Claude),
@@ -1127,7 +1129,7 @@ impl CoreState {
             ProviderMood {
                 provider: Provider::Codex,
                 mood: mood::mood(&MoodInput {
-                    limits: limits[1].state,
+                    limits: watched[1].state,
                     level: self.codex_level,
                     format_changed: false,
                     celebrating: celebrating(CelebrationWho::Codex),
@@ -1662,6 +1664,36 @@ mod tests {
         let s = st.compute(t0);
         assert!((s.widget.total.display - (week_usd + 5e4 * out + saved) * conv).abs() < 1e-9);
         assert_eq!(s.widget.total.plan_monthly_display, s.total.plan_monthly_display);
+    }
+
+    #[test]
+    fn moods_and_tray_follow_the_chosen_limit() {
+        let t0 = 1_793_190_000;
+        let mut st = bare_state(Arc::new(AtomicI64::new(t0)));
+        let at = |percent| {
+            Some(ClaudeWindow {
+                percent,
+                resets_at: Some(t0 + 3600),
+            })
+        };
+        st.claude_limits.take(ClaudeReading {
+            at: t0 - 60,
+            five_hour: at(2.0),
+            seven_day: at(78.0),
+            fable: None,
+        });
+        let mut set = |pick| {
+            if let Ok(mut s) = st.settings.lock() {
+                s.mood_limit = pick;
+            }
+            let s = st.compute(t0);
+            (s.mood_for(Provider::Claude), s.tray)
+        };
+        assert_eq!(set(MoodLimit::Higher), (Some(Mood::Sweat), Tray::Orange));
+        let (mood, tray) = set(MoodLimit::FiveHour);
+        assert_ne!(mood, Some(Mood::Sweat));
+        assert_eq!(tray, Tray::Green);
+        assert_eq!(set(MoodLimit::Week), (Some(Mood::Sweat), Tray::Orange));
     }
 
     #[test]

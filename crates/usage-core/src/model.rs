@@ -254,6 +254,19 @@ pub enum WidgetAmount {
     WithCacheSavings,
 }
 
+/// Settings › Widget: the limit the moods (sweat, panic, dozing, confused)
+/// and the tray color follow. `Higher` is the higher of 5h and week.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MoodLimit {
+    #[default]
+    #[serde(rename = "higher")]
+    Higher,
+    #[serde(rename = "5h")]
+    FiveHour,
+    #[serde(rename = "week")]
+    Week,
+}
+
 /// What the widget's score block shows. For the month in API prices it
 /// equals `scores` and `total`; otherwise the same fields for the chosen
 /// period, with the plan pro-rated to the period's days
@@ -570,6 +583,8 @@ pub struct Settings {
     /// Hide the widget while another app fills its monitor (the shell's
     /// `fullscreen.rs`, Windows).
     pub hide_on_fullscreen: bool,
+    /// The limit the moods and the tray color follow.
+    pub mood_limit: MoodLimit,
 }
 
 /// Above this the panel would vanish and the text lose its backdrop.
@@ -588,6 +603,7 @@ impl Default for Settings {
             widget_period: WidgetPeriod::Month,
             widget_amount: WidgetAmount::Api,
             hide_on_fullscreen: true,
+            mood_limit: MoodLimit::Higher,
         }
     }
 }
@@ -612,7 +628,8 @@ mod tests {
                 "checkUpdates": true,
                 "widgetPeriod": "month",
                 "widgetAmount": "api",
-                "hideOnFullscreen": true
+                "hideOnFullscreen": true,
+                "moodLimit": "higher"
             })
         );
     }

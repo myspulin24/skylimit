@@ -16,11 +16,15 @@
 //!  no activity signal → never focus/sleep
 //! ```
 //!
+//! "Governing limit" is the one chosen in Settings › Widget ([`watched`]):
+//! the higher of 5h and week (default), or just one of them.
+//!
 //! Tray: max governing value over providers whose limits are not Off,
 //! same 75/70 and 95/90 hysteresis; dim when that value is Stale; grey when no
 //! provider has a value; mono when all limits are Off.
 
-use crate::model::{LimitsState, Mood, ProviderLimits, Tray};
+use crate::codex::governing;
+use crate::model::{LimitWindow, LimitsState, Mood, MoodLimit, ProviderLimits, Tray, WindowKind};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) enum Level {
@@ -85,6 +89,26 @@ pub(crate) fn mood(i: &MoodInput) -> Mood {
     }
 }
 
+/// The limits as the moods and the tray see them: the provider's own
+/// governing value (the higher of 5h and week), or only the chosen window's.
+pub(crate) fn watched(l: &ProviderLimits, pick: MoodLimit) -> ProviderLimits {
+    let kind = match pick {
+        MoodLimit::Higher => return l.clone(),
+        MoodLimit::FiveHour => WindowKind::FiveHour,
+        MoodLimit::Week => WindowKind::Week,
+    };
+    if l.state == LimitsState::Off {
+        return l.clone();
+    }
+    let windows: Vec<LimitWindow> = l.windows.iter().filter(|w| w.kind == kind).cloned().collect();
+    let (state, governing) = governing(&windows);
+    ProviderLimits {
+        state,
+        governing,
+        ..l.clone()
+    }
+}
+
 /// Highest governing value over providers whose limits are not Off, with the
 /// state of the limit that holds it.
 fn max_governing(limits: &[ProviderLimits]) -> Option<(f64, LimitsState)> {
@@ -120,7 +144,7 @@ pub(crate) fn tray(limits: &[ProviderLimits], level: Level) -> Tray {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::Provider;
+    use crate::model::{Provider, WindowState};
 
     fn walk(values: &[f64]) -> Vec<Level> {
         let mut l = Level::Normal;
@@ -201,6 +225,47 @@ mod tests {
             windows: Vec::new(),
             note: None,
         }
+    }
+
+    fn window(kind: WindowKind, percent: Option<f64>, state: WindowState) -> LimitWindow {
+        LimitWindow {
+            kind,
+            label: String::new(),
+            percent,
+            resets_at: None,
+            fetched_at: None,
+            state,
+        }
+    }
+
+    #[test]
+    fn moods_can_watch_one_limit() {
+        let mut l = ProviderLimits {
+            windows: vec![
+                window(WindowKind::FiveHour, Some(2.0), WindowState::Known),
+                window(WindowKind::Week, Some(78.0), WindowState::Known),
+                window(WindowKind::WeekModel, Some(99.0), WindowState::Known),
+            ],
+            ..pl(Provider::Claude, LimitsState::Known, Some(78.0))
+        };
+        let pick = |l: &ProviderLimits, p| {
+            let w = watched(l, p);
+            (w.state, w.governing)
+        };
+        assert_eq!(pick(&l, MoodLimit::Higher), (LimitsState::Known, Some(78.0)));
+        assert_eq!(pick(&l, MoodLimit::FiveHour), (LimitsState::Known, Some(2.0)));
+        assert_eq!(pick(&l, MoodLimit::Week), (LimitsState::Known, Some(78.0)));
+
+        // Only the watched window's state counts.
+        l.windows[1].state = WindowState::Stale;
+        assert_eq!(pick(&l, MoodLimit::FiveHour), (LimitsState::Known, Some(2.0)));
+        assert_eq!(pick(&l, MoodLimit::Week), (LimitsState::Stale, Some(78.0)));
+        // Reset and worked since, no new number yet: unknown, like the row's "?".
+        l.windows[0] = window(WindowKind::FiveHour, None, WindowState::AfterReset);
+        assert_eq!(pick(&l, MoodLimit::FiveHour), (LimitsState::Unknown, None));
+
+        let off = pl(Provider::Codex, LimitsState::Off, None);
+        assert_eq!(pick(&off, MoodLimit::Week), (LimitsState::Off, None));
     }
 
     #[test]

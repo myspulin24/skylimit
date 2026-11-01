@@ -118,11 +118,15 @@ přetáhnout za scénu s postavičkami a pamatuje si, kde stálo.
 | Klid | Limity v pořádku, poslední práce před 5 až 30 minutami. |
 | Soustředění | Nová spotřeba v posledních 5 minutách. |
 | Oslava | Čtyři sekundy po milníku: násobek paušálu 1×, 2×, 3×, 5×, 10×, denní rekord, série 7, 14 a 30 dní. |
-| Pot | Limit 5h nebo týdne je na 75 % a víc (uklidní se pod 70 %). |
-| Panika | Limit je na 95 % a víc (uklidní se pod 90 %). |
+| Pot | Hlídaný limit je na 75 % a víc (uklidní se pod 70 %). |
+| Panika | Hlídaný limit je na 95 % a víc (uklidní se pod 90 %). |
 | Dřímání | Číslo limitu je starší a čeká se na čerstvé. |
 | Zmatek | Limity se nedaří zjistit, nebo se změnil formát záznamů Claude Code. |
 | Spánek | 30 minut bez práce. |
+
+Hlídá se vyšší z limitů 5h a týdenního. V **Nastavení › Widget › Nálady
+podle limitu** jde místo toho zvolit jen limit 5h, nebo jen týdenní; podle
+stejné volby se barví i ikona v oznamovací oblasti.
 
 Když platí víc nálad najednou, vyhraje ta výš v tabulce. Záložka **Stavy**
 v aplikaci ukáže všechny s velkým animovaným náhledem.
@@ -145,7 +149,8 @@ v aplikaci ukáže všechny s velkým animovaným náhledem.
 - **Nastavení:** **Účty** (s jakým účtem Claude a Codexu je Skylimit
   spojený: e-mail, tarif, organizace nebo workspace, role, resety limitu),
   paušál a měna (EUR, CZK), co počítat do skóre, za jaké období a jakou
-  cenu ukazuje widget, průhlednost widgetu, průchod kliknutí, smazání
+  cenu ukazuje widget, ke kterému limitu se vztahují nálady, průhlednost
+  widgetu, průchod kliknutí, smazání
   historie a **O aplikaci** (verze, licence).
 
 Okno se přizpůsobí šířce: na velké obrazovce využije celou šířku (grafy se

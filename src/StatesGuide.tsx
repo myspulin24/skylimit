@@ -64,8 +64,11 @@ const MOODS: { mood: Mood; when: string }[] = [
     mood: "dozing",
     when: "Znám jen starší číslo. Codex: poslední čtení je starší než 10 minut. Claude: po posledním hlášení z Claude Code nebo T3 Code běžel Claude jinde (třeba v Claude Desktop), takže limit může být vyšší.",
   },
-  { mood: "panic", when: "Limit 5h nebo týdenní je na 95 % a víc. Uklidní se, až klesne pod 90 %." },
-  { mood: "sweat", when: "Limit 5h nebo týdenní je na 75 % a víc. Uklidní se, až klesne pod 70 %." },
+  {
+    mood: "panic",
+    when: "Hlídaný limit je na 95 % a víc. Uklidní se, až klesne pod 90 %. Hlídá se vyšší z limitů 5h a týdenního, nebo jen jeden z nich podle Nastavení › Widget › Nálady podle limitu.",
+  },
+  { mood: "sweat", when: "Hlídaný limit je na 75 % a víc. Uklidní se, až klesne pod 70 %." },
   {
     mood: "celebrate",
     when: "Čtyři sekundy po novém milníku: násobek paušálu 1×, 2×, 3×, 5× a 10×, denní rekord, série 7, 14 a 30 dní za sebou.",
@@ -154,9 +157,9 @@ const SCORE_BADGES: { badge: string; text: string }[] = [
 ];
 
 const TRAY: { cls: string; title: string; text: string }[] = [
-  { cls: "green", title: "Zelená", text: "Nejvyšší limit je pod 75 %." },
-  { cls: "orange", title: "Oranžová", text: "Některý limit je na 75 % a víc (zelená se vrátí pod 70 %)." },
-  { cls: "red", title: "Červená", text: "Některý limit je na 95 % a víc (oranžová se vrátí pod 90 %)." },
+  { cls: "green", title: "Zelená", text: "Hlídané limity jsou pod 75 % (které to jsou, určuje Nastavení › Widget › Nálady podle limitu)." },
+  { cls: "orange", title: "Oranžová", text: "Některý hlídaný limit je na 75 % a víc (zelená se vrátí pod 70 %)." },
+  { cls: "red", title: "Červená", text: "Některý hlídaný limit je na 95 % a víc (oranžová se vrátí pod 90 %)." },
   { cls: "dim", title: "Tlumená", text: "Barva podle posledního známého, ale zastaralého čísla." },
   { cls: "grey", title: "Šedá", text: "Žádné číslo limitu zatím není." },
   { cls: "mono", title: "Jednobarevná", text: "Limity nejsou k dispozici u Claude ani u Codexu." },

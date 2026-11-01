@@ -58,6 +58,17 @@ vydání.
 
 ## [Nevydáno]
 
+## [0.14.0] — 2026-11-01
+
+### Přidáno
+
+- **Nálady podle limitu 5h, nebo týdne.** V **Nastavení › Widget › Nálady
+  podle limitu** zvolíš, ke kterému limitu se vztahují stavy Sunnie
+  a Dropieho (pot, panika, dřímání, zmatek) a barva ikony v oznamovací
+  oblasti: **5h**, **Týdenní**, nebo **Vyšší z obou**. Výchozí je Vyšší
+  z obou, tedy jako dosud. S volbou 5h se třeba Sunnie nepotí celý týden jen
+  proto, že je týdenní limit vysoko.
+
 ## [0.13.0] — 2026-10-31
 
 ### Přidáno
@@ -398,7 +409,8 @@ Neveřejná verze, jen místní sestavení. Pracovní název „AI Usage“.
   ani Codexu a nevolá API Anthropicu. Diagnostický log obsahuje jen metadata,
   nikdy text konverzací.
 
-[Nevydáno]: https://github.com/myspulin24/skylimit/compare/v0.13.0...HEAD
+[Nevydáno]: https://github.com/myspulin24/skylimit/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/myspulin24/skylimit/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/myspulin24/skylimit/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/myspulin24/skylimit/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/myspulin24/skylimit/compare/v0.10.1...v0.11.0

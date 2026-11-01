@@ -15,7 +15,7 @@ import { Group, Row, Select, Toggle, ToggleRow } from "./controls";
 import { PROVIDER_NAME, sourceLabel } from "./format";
 import { FeedbackIcon } from "./icons";
 import { UpdateLine } from "./update";
-import type { PlanSetting, Provider, Settings, Snapshot, UpdateStatus, WidgetAmount, WidgetPeriod } from "./types";
+import type { MoodLimit, PlanSetting, Provider, Settings, Snapshot, UpdateStatus, WidgetAmount, WidgetPeriod } from "./types";
 
 type PlanCurrency = PlanSetting["currency"];
 type PlanPeriod = PlanSetting["period"];
@@ -38,6 +38,7 @@ interface Draft {
   widgetPeriod: WidgetPeriod;
   widgetAmount: WidgetAmount;
   hideOnFullscreen: boolean;
+  moodLimit: MoodLimit;
 }
 
 /** Same cap as the core (WIDGET_TRANSPARENCY_MAX). */
@@ -59,6 +60,12 @@ const WIDGET_AMOUNTS: { id: WidgetAmount; label: string }[] = [
   { id: "withCacheSavings", label: "Vč. úspory z cache" },
 ];
 
+const MOOD_LIMITS: { id: MoodLimit; label: string }[] = [
+  { id: "higher", label: "Vyšší z obou" },
+  { id: "5h", label: "5h" },
+  { id: "week", label: "Týdenní" },
+];
+
 function toPlanDraft(plan: PlanSetting | null): PlanDraft {
   return plan
     ? { amount: String(plan.amount).replace(".", ","), currency: plan.currency, period: plan.period }
@@ -77,6 +84,7 @@ function toDraft(s: Settings): Draft {
     widgetPeriod: s.widgetPeriod,
     widgetAmount: s.widgetAmount,
     hideOnFullscreen: s.hideOnFullscreen,
+    moodLimit: s.moodLimit,
   };
 }
 
@@ -118,6 +126,7 @@ function toSettings(d: Draft): Settings | { error: string } {
     widgetPeriod: d.widgetPeriod,
     widgetAmount: d.widgetAmount,
     hideOnFullscreen: d.hideOnFullscreen,
+    moodLimit: d.moodLimit,
   };
 }
 
@@ -375,6 +384,25 @@ export function SettingsForm({
                     onChange={() => update_({ widgetAmount: a.id })}
                   />
                   {a.label}
+                </label>
+              ))}
+            </div>
+          </Row>
+          <Row
+            title="Nálady podle limitu"
+            desc="Ke kterému limitu se vztahují stavy Sunnie a Dropieho (pot od 75 %, panika od 95 %, dřímání, zmatek) a barva ikony v oznamovací oblasti."
+          >
+            <div className="segmented" role="radiogroup" aria-label="Nálady podle limitu">
+              {MOOD_LIMITS.map((m) => (
+                <label key={m.id} className={draft.moodLimit === m.id ? "is-on" : undefined}>
+                  <input
+                    type="radio"
+                    name="mood-limit"
+                    value={m.id}
+                    checked={draft.moodLimit === m.id}
+                    onChange={() => update_({ moodLimit: m.id })}
+                  />
+                  {m.label}
                 </label>
               ))}
             </div>

@@ -48,6 +48,8 @@ export interface BreakdownRow { key: string; usd: number; display: number; token
 export type WidgetPeriod = "month" | "24h" | "7d" | "30d" | "90d" | "all";
 /** "withCacheSavings": what the cache saved added on top (the work at API prices without the cache). */
 export type WidgetAmount = "api" | "withCacheSavings";
+/** Settings › Widget: the limit the moods and the tray color follow ("higher" = the higher of 5h and week). */
+export type MoodLimit = "higher" | "5h" | "week";
 
 /** The widget's score block. Month in API prices = `scores` and `total`; otherwise the
  *  same fields for the period, the plan pro-rated to its days (`planMonthlyDisplay` is then
@@ -99,6 +101,7 @@ export interface Settings {
   widgetPeriod: WidgetPeriod;        // default "month"
   widgetAmount: WidgetAmount;        // default "api"
   hideOnFullscreen: boolean;         // default true; widget steps aside for full-screen apps (Windows)
+  moodLimit: MoodLimit;              // default "higher"; the limit the moods and the tray color follow
 }
 
 // Feedback ("Zpětná vazba"), shell commands `feedback_status` / `feedback_send`.

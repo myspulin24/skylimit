@@ -397,6 +397,7 @@ export function defaultSettings(): Settings {
     widgetPeriod: "month",
     widgetAmount: "api",
     hideOnFullscreen: true,
+    moodLimit: "higher",
   };
 }
 
