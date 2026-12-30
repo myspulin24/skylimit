@@ -1,6 +1,6 @@
 [package]
 name = "skylimit"
-version = "0.14.1"
+version = "0.14.2"
 description = "Skylimit – plovoucí widget s limity a skóre AI předplatného (Tauri 2 shell)"
 edition.workspace = true
 license.workspace = true

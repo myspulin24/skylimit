@@ -170,7 +170,7 @@ Snímky v tomto README ukazují smyšlená demo data.
 | --- | --- | --- |
 | Limity Codexu | Oficiální `codex app-server` (JSON-RPC, `account/rateLimits/read`) | Každé 2 minuty a po každé změně |
 | Spotřeba Codexu | `account/usage/read`: denní součty tokenů | Každých 5 minut |
-| Limity Claude | Tři pasivní zdroje, platí novější číslo: limity, které si Claude Code sám načítá a ukládá do `~/.claude.json` (`cachedUsageUtilization`); `rate_limits`, které Claude Code předává svému [stavovému řádku](https://code.claude.com/docs/en/statusline) (po připojení v Nastavení); události `rate_limit_event`, které Claude Agent SDK předává T3 Code a ten je zapisuje do `~/.t3/userdata/logs/provider` | Mezipaměť Claude Code zhruba každých 10 minut, dokud Claude Code běží; ostatní po každé odpovědi. Kontrola každých 5 s |
+| Limity Claude | Tři pasivní zdroje, platí novější číslo: limity, které si Claude Code sám načítá a ukládá do `~/.claude.json` (`cachedUsageUtilization`); `rate_limits`, které Claude Code předává svému [stavovému řádku](https://code.claude.com/docs/en/statusline) (po připojení v Nastavení); události `rate_limit_event`, které Claude Agent SDK předává T3 Code a ten je zapisuje do `~/.t3/userdata/logs/provider` | Mezipaměť Claude Code, když si ji Claude Code sám obnoví; stavový řádek po každé odpovědi; T3 Code, když se číslo změní. Kontrola každých 5 s |
 | Limit Fable | Týdenní limit jen pro Fable z téže mezipaměti Claude Code (`weekly_scoped`) nebo z okna `seven_day_overage_included` v událostech T3 Code. Stárne jen prací s Fable | Stejně jako limity Claude |
 | Účty | Claude: `oauthAccount` v `~/.claude.json`. Codex: `account/read` z `codex app-server` | Při otevřeném Nastavení každých 20 s |
 | Skóre Claude | Záznamy Claude Code (`~/.claude/projects/**/*.jsonl`) × ceník API (snímek [LiteLLM](https://github.com/BerriAI/litellm)) | Hned po změně souboru |
@@ -193,7 +193,8 @@ pamatuje první, ještě neúplný údaj.
 třetích stran používat přihlašovací token Claude. Skylimit proto bere jen to,
 co si Claude Code a T3 Code samy načtou a uloží. Claude Desktop limity nehlásí;
 když se Claude po posledním hlášení použije tam, ukáže widget číslo s
-vlnovkou jako „poslední známé“.
+vlnovkou jako „poslední známé“. Práce v T3 Code číslo nezpochybní: T3 Code
+hlásí limity jen při změně, takže když mlčí, číslo pořád platí.
 
 ### Claude Code v terminálu
 

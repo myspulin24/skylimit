@@ -453,6 +453,29 @@ mod tests {
         assert_eq!(opus.web_search_price(), Some(0.01));
     }
 
+    /// Anthropic's price list on 2026-12-30, USD per 1M tokens: input, output,
+    /// cache read, 5m and 1h cache write.
+    #[test]
+    fn models_newer_than_the_snapshot_have_official_prices() {
+        let t = PriceTable::embedded();
+        for (model, prices) in [
+            ("claude-opus-5-6", [4.0, 20.0, 0.2, 5.0, 8.0]),
+            ("claude-sonnet-5-6", [2.0, 10.0, 0.1, 2.5, 4.0]),
+            ("claude-fable-5-2", [8.0, 40.0, 0.2, 10.0, 16.0]),
+        ] {
+            let p = t.lookup(model).unwrap_or_else(|| panic!("{model} unpriced"));
+            for (kind, usd) in TokenKind::ALL.into_iter().zip(prices) {
+                let got = p.unit_price(kind, 0, "standard", "standard").unwrap() * 1e6;
+                assert!((got - usd).abs() < 1e-9, "{model} {kind:?}: {got}");
+            }
+            assert_eq!(p.web_search_price(), Some(0.01));
+        }
+        // Fast mode of Opus 5.6 has a public price only on Google Cloud.
+        let output = |m: &str| t.lookup(m).unwrap().unit_price(TokenKind::Output, 0, "fast", "standard");
+        assert_eq!(output("claude-opus-5-6"), None);
+        assert_eq!(output("claude-fable-5-2"), Some(8e-5));
+    }
+
     #[test]
     fn context_bands() {
         assert_eq!(context_band(100_000), 0);

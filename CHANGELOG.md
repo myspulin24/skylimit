@@ -58,6 +58,21 @@ vydání.
 
 ## [Nevydáno]
 
+## [0.14.2] — 2026-12-30
+
+### Opraveno
+
+- **Limity Claude při práci v T3 Code.** Widget po čtvrt hodině ukazoval
+  „poslední známá“ a „Claude od té doby běžel mimo terminál i T3 Code“, i když
+  Claude celou dobu pracoval právě v T3 Code. T3 Code totiž hlásí limity jen
+  tehdy, když se číslo změní. Práce v T3 Code teď číslo nezpochybní. Hláška
+  zůstává, když Claude pracoval jinde, třeba v Claude Desktopu. Kdyby T3 Code
+  limity přestal hlásit úplně, widget na to po pěti hodinách práce upozorní.
+- **Cena nových modelů Claude.** Skylimit neznal cenu modelů Opus 5.6,
+  Sonnet 5.6 a Fable 5.2, takže jejich práce v částce chyběla a u Claude
+  stálo „částečně“. Ceny jsou z oficiálního ceníku Anthropicu a započítají se
+  i zpětně, částka se proto po aktualizaci může zvýšit.
+
 ## [0.14.1] — 2026-12-30
 
 ### Opraveno
@@ -419,7 +434,8 @@ Neveřejná verze, jen místní sestavení. Pracovní název „AI Usage“.
   ani Codexu a nevolá API Anthropicu. Diagnostický log obsahuje jen metadata,
   nikdy text konverzací.
 
-[Nevydáno]: https://github.com/myspulin24/skylimit/compare/v0.14.1...HEAD
+[Nevydáno]: https://github.com/myspulin24/skylimit/compare/v0.14.2...HEAD
+[0.14.2]: https://github.com/myspulin24/skylimit/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/myspulin24/skylimit/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/myspulin24/skylimit/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/myspulin24/skylimit/compare/v0.12.0...v0.13.0

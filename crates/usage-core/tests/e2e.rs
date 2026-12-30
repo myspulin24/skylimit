@@ -505,8 +505,9 @@ fn claude_limits_come_from_t3_code_logs_and_survive_a_restart() {
     let mut config = env.config(CodexSource::Disabled);
     config.t3_logs_dir = Some(t3.clone());
     let h = Core::start(config.clone());
+    // The mood below needs the transcripts too; they load on their own thread.
     let s = wait_for(&h, &env, "claude limits known", |s| {
-        s.limits_for(Provider::Claude).is_some_and(|l| l.state == LimitsState::Known)
+        s.backfill.done && s.limits_for(Provider::Claude).is_some_and(|l| l.state == LimitsState::Known)
     });
     let claude = s.limits_for(Provider::Claude).unwrap();
     assert_eq!(claude.governing, Some(42.0));
@@ -539,6 +540,59 @@ fn claude_limits_come_from_t3_code_logs_and_survive_a_restart() {
     });
     assert_eq!(s.limits_for(Provider::Claude).unwrap().state, LimitsState::Known);
     assert_eq!(s.limits_for(Provider::Claude).unwrap().windows[0].fetched_at, Some(T0 - 300));
+    h.shutdown();
+}
+
+#[test]
+fn work_in_t3_code_does_not_make_its_limits_stale_but_work_elsewhere_does() {
+    let env = Env::new();
+    let t3 = env.tmp.path().join("t3");
+    fs::create_dir_all(&t3).unwrap();
+    // 1 % at 12:10 UTC; no event since, because nothing changed.
+    let event = t3_event("2026-10-28T12:10:00Z", 0.01, 0.0, RESET_5H, RESET_WEEK);
+    fs::write(t3.join("events.thread-1.log"), format!("{event}\n")).unwrap();
+    let mut config = env.config(CodexSource::Disabled);
+    config.t3_logs_dir = Some(t3);
+    let work = |id: &str, stamp: &str, entrypoint: &str| {
+        let line = format!(
+            r#"{{"type":"assistant","message":{{"model":"claude-opus-5-6","id":"msg_{id}","usage":{{"input_tokens":10,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":1000}}}},"requestId":"req_{id}","timestamp":"{stamp}","entrypoint":"{entrypoint}","cwd":"C:\\dev\\alpha"}}"#
+        );
+        let dir = env.projects.join("C--dev-alpha");
+        fs::write(dir.join(format!("{id}.jsonl")), format!("{line}\n")).unwrap();
+    };
+    let claude = |s: &Snapshot| s.limits_for(Provider::Claude).cloned();
+    let priced = |s: &Snapshot, model: &str| s.by_model.iter().any(|r| r.key == model && r.display > 0.0);
+
+    // 40 minutes of work in T3 Code later the reading still holds.
+    env.set_clock(T0 + 31 * 60);
+    work("t3", "2026-10-28T12:50:00.000Z", "t3-code");
+    let h = Core::start(config.clone());
+    let s = wait_for(&h, &env, "work in T3 Code read", |s| {
+        priced(s, "claude-opus-5-6") && claude(s).is_some_and(|l| l.governing == Some(1.0))
+    });
+    let l = claude(&s).unwrap();
+    assert_eq!((l.state, l.note), (LimitsState::Known, None));
+
+    // The same after a restart, then Claude Desktop uses the account too.
+    h.shutdown();
+    let h = Core::start(config.clone());
+    let s = wait_for(&h, &env, "limits after a restart", |s| {
+        s.backfill.done && claude(s).is_some_and(|l| l.governing == Some(1.0))
+    });
+    assert_eq!(claude(&s).unwrap().state, LimitsState::Known);
+    work("desktop", "2026-10-28T12:50:30.000Z", "claude-desktop");
+    let s = wait_for(&h, &env, "stale after work elsewhere", |s| {
+        claude(s).is_some_and(|l| l.state == LimitsState::Stale)
+    });
+    assert_eq!(claude(&s).unwrap().note.as_deref(), Some("Claude od té doby běžel mimo T3 Code"));
+    h.shutdown();
+
+    // That survives a restart as well.
+    let h = Core::start(config);
+    let s = wait_for(&h, &env, "still stale after a restart", |s| {
+        s.backfill.done && claude(s).is_some_and(|l| l.governing == Some(1.0))
+    });
+    assert_eq!(claude(&s).unwrap().state, LimitsState::Stale);
     h.shutdown();
 }
 

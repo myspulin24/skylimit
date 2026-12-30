@@ -67,7 +67,7 @@ use crate::fx::FxDay;
 use crate::mood::{Activity, Level, MoodInput};
 use crate::pricing::PriceTable;
 use crate::store::Store;
-use crate::claude_limits::{ClaudeLimitsThread, ClaudeLimitsView, ClaudeReading, ClaudeWindow, Sources};
+use crate::claude_limits::{is_t3_work, ClaudeLimitsThread, ClaudeLimitsView, ClaudeReading, ClaudeWindow, Sources, Work};
 
 /// Seconds since the Unix epoch. Injectable so tests control time.
 pub type Clock = Arc<dyn Fn() -> i64 + Send + Sync>;
@@ -364,6 +364,7 @@ impl Core {
         let state = CoreState {
             fx: store.latest_fx().unwrap_or_else(FxDay::fallback),
             claude_last_ts: store.meta_get("claude_last_ts").and_then(|v| v.parse().ok()),
+            claude_outside_t3_ts: store.meta_get("claude_outside_t3_ts").and_then(|v| v.parse().ok()),
             claude_fable_last_ts: store.meta_get("claude_fable_last_ts").and_then(|v| v.parse().ok()),
             codex_account: codex_account.clone(),
             claude_dir_exists: config.claude_projects_dir.is_dir(),
@@ -616,6 +617,8 @@ struct CoreState {
     t3_cache_seen: HashMap<PathBuf, i64>,
     t3_next_check: i64,
     claude_last_ts: Option<i64>,
+    /// Newest assistant line from outside T3 Code, which reports its limits.
+    claude_outside_t3_ts: Option<i64>,
     /// Newest assistant line of a Fable model: only Fable work ages the
     /// weekly Fable window.
     claude_fable_last_ts: Option<i64>,
@@ -820,6 +823,19 @@ impl CoreState {
                         self.dirty = true;
                     }
                 }
+                let newest_outside = b
+                    .records
+                    .iter()
+                    .filter(|r| r.ts <= now + 300 && !is_t3_work(&r.entrypoint))
+                    .map(|r| r.ts)
+                    .max();
+                if let Some(ts) = newest_outside {
+                    if self.claude_outside_t3_ts.is_none_or(|t| ts > t) {
+                        self.claude_outside_t3_ts = Some(ts);
+                        let _ = self.store.meta_set("claude_outside_t3_ts", &ts.to_string());
+                        self.dirty = true;
+                    }
+                }
                 let newest_fable = b
                     .records
                     .iter()
@@ -954,6 +970,7 @@ impl CoreState {
         self.t3_cache_seen.clear();
         self.t3_next_check = now;
         self.claude_last_ts = None;
+        self.claude_outside_t3_ts = None;
         self.claude_fable_last_ts = None;
         self.codex.usage_seen = false;
         self.codex.summary = None;
@@ -1061,8 +1078,13 @@ impl CoreState {
         let (scores, total) = score::scores_and_total(&cost, claude_state, codex_state, &settings, &self.fx);
         let conv = self.fx.usd_to(settings.currency);
 
+        let work = Work {
+            last: self.claude_last_ts,
+            outside_t3: self.claude_outside_t3_ts,
+            fable: self.claude_fable_last_ts,
+        };
         let limits = vec![
-            self.claude_limits.provider_limits(now, self.claude_last_ts, self.claude_fable_last_ts),
+            self.claude_limits.provider_limits(now, work),
             self.codex.provider_limits(now),
         ];
         // Moods and the tray follow the limit chosen in Settings › Widget.
@@ -1412,6 +1434,7 @@ mod tests {
             t3_cache_seen: HashMap::new(),
             t3_next_check: 0,
             claude_last_ts: None,
+            claude_outside_t3_ts: None,
             claude_fable_last_ts: None,
             codex_account: Arc::new(Mutex::new(None)),
             health: Vec::new(),

@@ -239,7 +239,10 @@ after the week window: from the cache's `limits[]` entry `weekly_scoped` with mo
 "Fable", or the SDK's `seven_day_overage_included` window. It keeps its own reading
 time, never counts toward `governing`, and only Fable work (model containing "fable"
 in the JSONL) makes it Stale or AfterReset; it is absent when no source reports one. Known until
-Claude work appears in the JSONL more than 15 min after the reading (Stale); after
+Claude work outside T3 Code appears in the JSONL more than 15 min after the reading
+(Stale). Work in T3 Code (`entrypoint` `t3-code`) does not age it while T3 Code's logs
+are there, because the SDK sends `rate_limit_event` only when the numbers change; after
+5 h of silence it does (note "T3 Code přestal hlásit limity Claude"). After
 `resetsAt`: Known 0 % without work since the reset (5h: `resetsAt` null, starts with the
 next message), AfterReset otherwise. Neither source present: `off`; a source without a
 reading yet: `unknown`.

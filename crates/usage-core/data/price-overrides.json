@@ -1,4 +1,36 @@
 {
   "_comment": "Prices for models missing from the LiteLLM snapshot (prices.json). Same per-token field names as LiteLLM, USD per token. Every entry MUST carry a \"source\" URL to an official price list; entries without one are ignored. Never add a guessed price: a model without a price lands in unpricedTokens instead.",
-  "models": {}
+  "models": {
+    "claude-opus-5-6": {
+      "litellm_provider": "anthropic",
+      "mode": "chat",
+      "cache_creation_input_token_cost": 0.000005,
+      "cache_creation_input_token_cost_above_1hr": 0.000008,
+      "cache_read_input_token_cost": 2e-7,
+      "input_cost_per_token": 0.000004,
+      "output_cost_per_token": 0.00002,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    "claude-sonnet-5-6": {
+      "litellm_provider": "anthropic",
+      "mode": "chat",
+      "cache_creation_input_token_cost": 0.0000025,
+      "cache_creation_input_token_cost_above_1hr": 0.000004,
+      "cache_read_input_token_cost": 1e-7,
+      "input_cost_per_token": 0.000002,
+      "output_cost_per_token": 0.00001,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    "claude-fable-5-2": {
+      "litellm_provider": "anthropic",
+      "mode": "chat",
+      "cache_creation_input_token_cost": 0.00001,
+      "cache_creation_input_token_cost_above_1hr": 0.000016,
+      "cache_read_input_token_cost": 2e-7,
+      "input_cost_per_token": 0.000008,
+      "output_cost_per_token": 0.00004,
+      "provider_specific_entry": { "fast": 2 },
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing"
+    }
+  }
 }
