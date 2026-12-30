@@ -87,3 +87,53 @@ export function installAnimationPause(doc: Document = document): () => void {
   doc.addEventListener("visibilitychange", sync);
   return () => doc.removeEventListener("visibilitychange", sync);
 }
+
+/** How often the mascots move, whatever the refresh rate of the monitor. */
+export const MASCOT_FPS = 30;
+/** Longest step at once, so a stalled timer or a sleeping PC makes no jump. */
+const MAX_STEP_MS = 250;
+
+/**
+ * Caps the mascots at `MASCOT_FPS`. Left to the browser, their endless
+ * animations redraw the widget on every refresh of the monitor: 240 times a
+ * second at 240 Hz, which costs CPU and pushes megabytes a second between the
+ * WebView processes.
+ *
+ * `anim-capped` on <html> holds the mascots' animations paused (character.css)
+ * and one timer moves their time on by the time that really passed, so the
+ * moods keep their pace. Nothing moves while the window is hidden. Transitions
+ * and the other animations are short and stay with the browser; a browser
+ * without the Web Animations API keeps the mascots uncapped.
+ */
+export function installMascotFrameCap(doc: Document = document): () => void {
+  if (typeof doc.getAnimations !== "function") return () => {};
+  let timer: number | undefined;
+  let last = 0;
+
+  const step = () => {
+    const now = performance.now();
+    const elapsed = Math.min(now - last, MAX_STEP_MS);
+    last = now;
+    for (const animation of doc.getAnimations()) {
+      // Only CSS animations are held; a CSS transition has no animationName.
+      if (!("animationName" in animation)) continue;
+      const target = (animation.effect as KeyframeEffect | null)?.target;
+      if (target?.closest(".mascot")) animation.currentTime = Number(animation.currentTime ?? 0) + elapsed;
+    }
+  };
+  const sync = () => {
+    window.clearInterval(timer);
+    if (doc.hidden) return;
+    last = performance.now();
+    timer = window.setInterval(step, 1000 / MASCOT_FPS);
+  };
+
+  doc.documentElement.classList.add("anim-capped");
+  sync();
+  doc.addEventListener("visibilitychange", sync);
+  return () => {
+    window.clearInterval(timer);
+    doc.removeEventListener("visibilitychange", sync);
+    doc.documentElement.classList.remove("anim-capped");
+  };
+}

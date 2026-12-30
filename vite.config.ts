@@ -31,6 +31,8 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}", "feedback/src/**/*.test.ts", "scripts/**/*.test.mjs"],
     setupFiles: ["src/test/setup.ts"],
+    // Styles load empty in tests; this one is read by the frame cap test (?raw).
+    css: { include: [/character\.css\?raw$/] },
     env: { TZ: "Europe/Prague" },
   },
 });

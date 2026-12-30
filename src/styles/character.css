@@ -1,6 +1,7 @@
 /*
- * Mascot moods. Everything that moves uses transform or opacity only, so the
- * compositor does the work and the idle widget stays under 1 % CPU.
+ * Mascot moods. Everything that moves uses transform or opacity only. That
+ * alone does not make it cheap: every redraw goes through the GPU process, so
+ * the frame rate is capped (see installMascotFrameCap and `anim-capped` below).
  * Visibility of face parts: `.v` starts hidden, the mood class reveals parts.
  * Static fallbacks (tilt, lean) are plain transforms, so reduced motion still
  * shows the pose without the motion.
@@ -747,6 +748,13 @@
   50% {
     opacity: 0;
   }
+}
+
+/* Capped frame rate: a timer moves the animations, not every screen refresh
+   (see installMascotFrameCap). */
+html.anim-capped .mascot,
+html.anim-capped .mascot * {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

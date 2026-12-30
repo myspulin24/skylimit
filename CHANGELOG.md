@@ -58,6 +58,16 @@ vydání.
 
 ## [Nevydáno]
 
+## [0.14.1] — 2026-12-30
+
+### Opraveno
+
+- **Widget zbytečně nezatěžuje počítač.** Sunnie a Dropie se překreslovali
+  při každém obnovení monitoru, na 240Hz monitoru 240× za sekundu. Správce
+  úloh kvůli tomu u Skylimitu ukazoval trvalý přenos kolem 10 MB/s, i když
+  aplikace nic nestahovala ani nezapisovala na disk. Teď se hýbou
+  30× za sekundu na každém monitoru a stejně rychle jako dřív.
+
 ## [0.14.0] — 2026-11-01
 
 ### Přidáno
@@ -409,7 +419,8 @@ Neveřejná verze, jen místní sestavení. Pracovní název „AI Usage“.
   ani Codexu a nevolá API Anthropicu. Diagnostický log obsahuje jen metadata,
   nikdy text konverzací.
 
-[Nevydáno]: https://github.com/myspulin24/skylimit/compare/v0.14.0...HEAD
+[Nevydáno]: https://github.com/myspulin24/skylimit/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/myspulin24/skylimit/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/myspulin24/skylimit/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/myspulin24/skylimit/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/myspulin24/skylimit/compare/v0.11.0...v0.12.0

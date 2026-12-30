@@ -2,7 +2,7 @@ import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import { isTauri } from "./api";
 import { AppWindow } from "./AppWindow";
-import { installAnimationPause } from "./hooks";
+import { installAnimationPause, installMascotFrameCap } from "./hooks";
 import { Widget } from "./Widget";
 import "./styles/base.css";
 import "./styles/character.css";
@@ -21,6 +21,7 @@ const html = document.documentElement;
 html.dataset.window = kind;
 if (mockMode) html.classList.add("mock");
 installAnimationPause();
+installMascotFrameCap();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root missing in index.html");
